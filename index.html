@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavel Uydanov | 5G radio systems, neural receivers and SVD</title>
+<meta name="description" content="Independent research by Pavel Uydanov. Explore an eight-channel 5G SDR testbed, WirelessNN uplink experiments, open PUSCH captures and SVD benchmarks.">
+<link rel="canonical" href="https://upv.github.io/">
+<meta property="og:title" content="Pavel Uydanov | Wireless systems research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://upv.github.io/">
+<meta property="og:description" content="Open 5G experiments, receiver simulations and numerical benchmarks.">
+<meta property="og:image" content="https://upv.github.io/Pavel-s_SDR/publications/5g-testbed-part-1/assets/testbed.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage","url":"https://upv.github.io/","mainEntity":{"@type":"Person","name":"Pavel Uydanov","jobTitle":"Independent researcher","url":"https://upv.github.io/","sameAs":["https://orcid.org/0009-0008-0633-9570","https://scholar.google.com/citations?user=nDcXj2AAAAAJ","https://github.com/upv"],"knowsAbout":["Software-defined radio","5G NR","Channel estimation","Numerical linear algebra"]}}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f9f6;color:#102d39;font:17px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1120px,90%);margin:auto}
+header,nav,footer,.links{display:flex;align-items:center;gap:1.35rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:24px 0;font-size:15px}
+header,article,footer{border-top:1px solid #bdccc9}header{border:0;border-bottom:1px solid #bdccc9}
+a{color:#06635e;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:600}
+a:hover,a:focus-visible{color:#ab421c;text-decoration-thickness:2px}
+header a{text-decoration:none;color:inherit}header a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:11px;font-weight:720}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:5%;padding:clamp(48px,7vw,96px) 0}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.09;letter-spacing:-.045em}
+h1{font:normal clamp(48px,6.2vw,86px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:15px 0 20px}
+small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;color:#086a63;text-transform:uppercase}
+p{color:#425a64;max-width:58ch}.hero p{font-size:clamp(17px,1.5vw,21px)}
+.links{margin-top:24px;font-size:15px;gap:12px 22px}
+figure{margin:0;background:#0b303c;border-radius:12px;overflow:hidden}
+figure svg{display:block;width:100%}
+h2{font-size:30px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+article{padding:22px 0;display:flex;flex-direction:column}
+h3{font-size:25px;margin:14px 0}article p{flex:1;font-size:16px}
+.report{margin:46px 0;background:#e4efeb;border-left:4px solid #087368;padding:clamp(22px,4vw,48px)}
+.report h2{font:normal clamp(26px,3.2vw,42px)/1.15 Georgia,serif;letter-spacing:-.028em;margin:14px 0;max-width:43ch}
+.report p{max-width:78ch}
+footer{font-size:14px;padding-bottom:36px}
+@media(max-width:800px){.hero,.grid{grid-template-columns:1fr;gap:0}figure{margin-top:32px}figure svg{max-height:255px}header,nav{gap:15px}header{font-size:14px}.report{margin:22px 0 36px}article{padding:26px 0}}
+</style>
+</head>
+<body>
+<header><span class="brand"><svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M1 15h6l4-10 6 21 6-24 5 18 3-5h6" fill="none" stroke="#087568" stroke-width="3" stroke-linejoin="round"/></svg>Wireless systems</span>
+<nav aria-label="Research"><a href="#projects">Projects</a><a href="#report">Report</a><a href="/Pavel-s_SDR/datasets/">Data</a></nav></header>
+<main>
+<section class="hero">
+<div><small>Independent researcher</small>
+<h1>Pavel Uydanov</h1>
+<p>I build 5G radio testbeds and study how receivers recover signals from noisy measurements. My work spans software-defined radio, neural channel estimation and GPU algorithms for matrix factorization.</p>
+<div class="links"><a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><a href="https://scholar.google.com/citations?user=nDcXj2AAAAAJ">Google Scholar</a><a href="https://github.com/upv">GitHub</a></div></div>
+<figure aria-label="Illustration of eight receive channels">
+<svg viewBox="0 0 480 312" aria-hidden="true">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#37606b" stroke-width=".8"/></pattern>
+<path id="wave" d="M0 0 Q10 -3 20 0 T40 0 Q49 -10 58 0 T76 0 Q83 -18 90 0 T104 0 Q111 -31 118 0 T132 0 Q139 -50 146 0 T160 0 Q167 -61 174 0 T188 0 Q195 -46 202 0 T216 0 Q223 -28 230 0 T244 0 Q251 -14 258 0 T272 0 Q279 -7 286 0 T300 0 Q307 -4 314 0 T328 0 H367" fill="none" stroke-width="1.7"/></defs>
+<rect width="480" height="312" fill="url(#grid)"/>
+<g font-family="monospace" font-size="12" fill="#bfdfdc" letter-spacing="1.4"><text x="23" y="29">08 / RX CHANNELS</text><text x="352" y="292">ILLUSTRATION</text></g>
+<g stroke="#72edcf">
+<use href="#wave" x="36" y="68"/><use href="#wave" x="46" y="93"/><use href="#wave" x="56" y="118"/><use href="#wave" x="66" y="143" stroke="#ffc080"/><use href="#wave" x="61" y="168"/><use href="#wave" x="51" y="193"/><use href="#wave" x="41" y="218"/><use href="#wave" x="31" y="243"/>
+</g></svg></figure>
+</section>
+<section id="projects"><h2>Research projects</h2>
+<div class="grid">
+<article><small>01 / Radio hardware</small><h3>Pavel's SDR Lab</h3>
+<p>Explore an eight-channel 5G base station built with a PuZhi P151Q and OpenAirInterface. Follow the setup from synchronization to uplink tests with commercial phones.</p>
+<div class="links"><a href="/Pavel-s_SDR/">Visit the lab</a><a href="/Pavel-s_SDR/software/sdr-lab/">SDR tools</a><a href="https://github.com/upv/Pavel-s_SDR">Code</a></div></article>
+<article><small>02 / Receiver algorithms</small><h3>WirelessNN</h3>
+<p>Compare classical and learned channel estimators in a 5G NR uplink simulator. Inspect real PUSCH captures from two users across eight receive channels.</p>
+<div class="links"><a href="/Pavel-s_SDR/software/wirelessnn/">Simulator</a><a href="https://huggingface.co/spaces/Pavels-SDR-Lab/WirelessNN-PUSCH-Explorer">Explorer</a><a href="https://github.com/upv/WirelessNN">Code</a></div></article>
+<article><small>03 / Numerical methods</small><h3>SVD Lab</h3>
+<p>Benchmark singular value decomposition on CPUs and GPUs using fixed test matrices. Compare runtime, reconstruction error and orthogonality against an FP64 reference.</p>
+<div class="links"><a href="/Pavel-s_SDR/software/svd-lab/">Benchmarks</a><a href="https://github.com/upv/Pavel-s_SVD">Code</a></div></article>
+</div></section>
+<section class="report" id="report"><small>Technical report · PSDR-TR-2026-001</small>
+<h2>An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation</h2>
+<p>Pavel Uydanov · 16 December 2026</p>
+<div class="links"><a href="/Pavel-s_SDR/publications/5g-testbed-part-1/">Read the report</a><a href="/Pavel-s_SDR/publications/5g-testbed-part-1/psdr-tr-2026-001.pdf">Full text (PDF)</a><a href="https://doi.org/10.5281/zenodo.25275614">DOI 10.5281/zenodo.25275614</a></div></section>
+</main>
+<footer><span>Pavel Uydanov</span><nav aria-label="Research archives"><a href="https://huggingface.co/datasets/Pavels-SDR-Lab/WirelessNN-5G-PUSCH-8RX">PUSCH dataset</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Zenodo</a></nav></footer>
+</body>
+</html>
